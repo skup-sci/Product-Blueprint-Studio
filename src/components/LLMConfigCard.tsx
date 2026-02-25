@@ -9,6 +9,7 @@ const PROVIDERS = [
   { value: "anthropic", label: "Anthropic", models: ["claude-opus-4-5", "claude-sonnet-4-5", "claude-3-7-sonnet-20250219", "claude-3-5-haiku-20241022"] },
   { value: "gemini", label: "Google Gemini", models: ["gemini-2.5-pro", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-pro", "gemini-1.5-flash"] },
   { value: "groq", label: "Groq", models: ["llama-4-scout-17b-16e-instruct", "llama-4-maverick-17b-128e-instruct", "llama-3.3-70b-versatile", "deepseek-r1-distill-llama-70b", "llama-3.1-8b-instant"] },
+  { value: "xai", label: "xAI (Grok)", models: ["grok-4-latest", "grok-4", "grok-2-vision-1212", "grok-2-1212", "grok-beta", "grok-vision-beta"] },
   { value: "openrouter", label: "OpenRouter", models: ["anthropic/claude-3.7-sonnet", "openai/gpt-4.1", "deepseek/deepseek-r1", "meta-llama/llama-4-maverick", "meta-llama/llama-3.3-70b-instruct", "mistralai/mistral-7b-instruct"] },
 ] as const;
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export interface LLMConfig {
-  provider: "openai" | "anthropic" | "gemini" | "groq" | "openrouter";
+  provider: "openai" | "anthropic" | "gemini" | "groq" | "xai" | "openrouter";
   apiKey: string;
   model: string;
   name: string;
@@ -25,10 +25,12 @@ async function callLLM(
   config: LLMConfig,
   messages: { role: string; content: string }[]
 ): Promise<string> {
-  if (config.provider === "openai" || config.provider === "groq") {
+  if (config.provider === "openai" || config.provider === "groq" || config.provider === "xai") {
     const baseURL =
       config.provider === "groq"
         ? "https://api.groq.com/openai/v1"
+        : config.provider === "xai"
+        ? "https://api.x.ai/v1"
         : "https://api.openai.com/v1";
 
     const res = await fetch(`${baseURL}/chat/completions`, {
