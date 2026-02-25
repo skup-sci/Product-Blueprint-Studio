@@ -17,6 +17,7 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] LLM Debate Arena app — full implementation
 - [x] Product Blueprint Studio — multi-persona AI team simulation with export
 - [x] Multi-LLM team debates — 2 members per role (LLM A vs LLM B), Reality Checker, Consensus phase
+- [x] Updated model lists with latest versions for all providers (OpenAI gpt-4.1/o4-mini/o3, Anthropic claude-3-7-sonnet, Gemini 2.5-pro, Groq llama-4, OpenRouter latest)
 
 ## Current Structure
 
