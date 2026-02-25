@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next.js Template",
-  description: "A minimal Next.js starter template",
+  title: "LLM Debate Arena",
+  description: "Let two AI models debate your idea and reach a consensus",
 };
 
 export default function RootLayout({
