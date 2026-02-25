@@ -15,6 +15,7 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] Memory bank documentation
 - [x] Recipe system for common features
 - [x] LLM Debate Arena app — full implementation
+- [x] Product Blueprint Studio — multi-persona AI team simulation with export
 
 ## Current Structure
 

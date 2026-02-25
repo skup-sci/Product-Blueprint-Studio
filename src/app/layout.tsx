@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LLM Debate Arena",
-  description: "Let two AI models debate your idea and reach a consensus",
+  title: "Product Blueprint Studio",
+  description: "Simulate a real product team — AI personas discuss your idea and generate a full product blueprint",
 };
 
 export default function RootLayout({
