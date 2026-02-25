@@ -5,11 +5,11 @@ import type { LLMConfig } from "@/app/api/blueprint/route";
 export type { LLMConfig };
 
 const PROVIDERS = [
-  { value: "openai", label: "OpenAI", models: ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"] },
-  { value: "anthropic", label: "Anthropic", models: ["claude-opus-4-5", "claude-sonnet-4-5", "claude-3-5-haiku-20241022"] },
-  { value: "gemini", label: "Google Gemini", models: ["gemini-2.0-flash", "gemini-1.5-pro", "gemini-1.5-flash"] },
-  { value: "groq", label: "Groq", models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"] },
-  { value: "openrouter", label: "OpenRouter", models: ["meta-llama/llama-3.3-70b-instruct", "mistralai/mistral-7b-instruct", "google/gemma-2-9b-it"] },
+  { value: "openai", label: "OpenAI", models: ["gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini", "o4-mini", "o3", "gpt-4-turbo"] },
+  { value: "anthropic", label: "Anthropic", models: ["claude-opus-4-5", "claude-sonnet-4-5", "claude-3-7-sonnet-20250219", "claude-3-5-haiku-20241022"] },
+  { value: "gemini", label: "Google Gemini", models: ["gemini-2.5-pro", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-pro", "gemini-1.5-flash"] },
+  { value: "groq", label: "Groq", models: ["llama-4-scout-17b-16e-instruct", "llama-4-maverick-17b-128e-instruct", "llama-3.3-70b-versatile", "deepseek-r1-distill-llama-70b", "llama-3.1-8b-instant"] },
+  { value: "openrouter", label: "OpenRouter", models: ["anthropic/claude-3.7-sonnet", "openai/gpt-4.1", "deepseek/deepseek-r1", "meta-llama/llama-4-maverick", "meta-llama/llama-3.3-70b-instruct", "mistralai/mistral-7b-instruct"] },
 ] as const;
 
 const COLOR_MAP = {
