@@ -1,6 +1,8 @@
 "use client";
 
-import { LLMConfig } from "@/app/api/debate/route";
+import type { LLMConfig } from "@/app/api/blueprint/route";
+
+export type { LLMConfig };
 
 const PROVIDERS = [
   { value: "openai", label: "OpenAI", models: ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"] },
@@ -10,18 +12,52 @@ const PROVIDERS = [
   { value: "openrouter", label: "OpenRouter", models: ["meta-llama/llama-3.3-70b-instruct", "mistralai/mistral-7b-instruct", "google/gemma-2-9b-it"] },
 ] as const;
 
+const COLOR_MAP = {
+  blue: {
+    border: "border-blue-500/40",
+    label: "text-blue-400",
+    dot: "bg-blue-400",
+    focus: "focus:ring-blue-500/50 focus:border-blue-500/50",
+    badge: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+  },
+  purple: {
+    border: "border-purple-500/40",
+    label: "text-purple-400",
+    dot: "bg-purple-400",
+    focus: "focus:ring-purple-500/50 focus:border-purple-500/50",
+    badge: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+  },
+  emerald: {
+    border: "border-emerald-500/40",
+    label: "text-emerald-400",
+    dot: "bg-emerald-400",
+    focus: "focus:ring-emerald-500/50 focus:border-emerald-500/50",
+    badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+  },
+} as const;
+
 interface Props {
   label: string;
-  color: "blue" | "purple";
+  sublabel?: string;
+  color: keyof typeof COLOR_MAP;
   config: LLMConfig;
   onChange: (config: LLMConfig) => void;
+  /** If true, show a badge indicating this is optional */
+  optional?: boolean;
+  /** Members powered by this LLM */
+  poweredMembers?: { name: string; title: string; emoji: string }[];
 }
 
-export default function LLMConfigCard({ label, color, config, onChange }: Props) {
-  const borderColor = color === "blue" ? "border-blue-500/40" : "border-purple-500/40";
-  const labelColor = color === "blue" ? "text-blue-400" : "text-purple-400";
-  const focusRing = color === "blue" ? "focus:ring-blue-500/50 focus:border-blue-500/50" : "focus:ring-purple-500/50 focus:border-purple-500/50";
-
+export default function LLMConfigCard({
+  label,
+  sublabel,
+  color,
+  config,
+  onChange,
+  optional,
+  poweredMembers,
+}: Props) {
+  const colors = COLOR_MAP[color];
   const selectedProvider = PROVIDERS.find((p) => p.value === config.provider);
 
   const handleProviderChange = (provider: string) => {
@@ -34,23 +70,37 @@ export default function LLMConfigCard({ label, color, config, onChange }: Props)
   };
 
   return (
-    <div className={`rounded-2xl border ${borderColor} bg-neutral-900/80 backdrop-blur-sm p-5 flex flex-col gap-4`}>
-      <div className="flex items-center gap-2">
-        <div className={`w-2.5 h-2.5 rounded-full ${color === "blue" ? "bg-blue-400" : "bg-purple-400"}`} />
-        <span className={`font-semibold text-sm uppercase tracking-widest ${labelColor}`}>{label}</span>
+    <div className={`rounded-2xl border ${colors.border} bg-neutral-900/80 backdrop-blur-sm p-5 flex flex-col gap-4`}>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className={`w-2.5 h-2.5 rounded-full ${colors.dot}`} />
+          <span className={`font-semibold text-sm uppercase tracking-widest ${colors.label}`}>{label}</span>
+        </div>
+        {optional && (
+          <span className={`text-xs px-2 py-0.5 rounded-full border ${colors.badge}`}>Optional</span>
+        )}
       </div>
 
-      {/* Name */}
-      <div>
-        <label className="block text-xs text-neutral-400 mb-1.5 font-medium">Display Name</label>
-        <input
-          type="text"
-          value={config.name}
-          onChange={(e) => onChange({ ...config, name: e.target.value })}
-          placeholder="e.g. GPT-4o"
-          className={`w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:ring-1 ${focusRing} transition`}
-        />
-      </div>
+      {sublabel && (
+        <p className="text-xs text-neutral-500 -mt-2">{sublabel}</p>
+      )}
+
+      {/* Powered members */}
+      {poweredMembers && poweredMembers.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 -mt-1">
+          {poweredMembers.map((m) => (
+            <div
+              key={m.name}
+              className="flex items-center gap-1 bg-neutral-800/60 border border-neutral-700/50 rounded-lg px-2 py-1"
+            >
+              <span className="text-xs">{m.emoji}</span>
+              <span className="text-xs text-neutral-300 font-medium">{m.name}</span>
+              <span className="text-xs text-neutral-600">· {m.title}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Provider */}
       <div>
@@ -58,7 +108,7 @@ export default function LLMConfigCard({ label, color, config, onChange }: Props)
         <select
           value={config.provider}
           onChange={(e) => handleProviderChange(e.target.value)}
-          className={`w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 ${focusRing} transition`}
+          className={`w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 ${colors.focus} transition`}
         >
           {PROVIDERS.map((p) => (
             <option key={p.value} value={p.value}>{p.label}</option>
@@ -69,23 +119,21 @@ export default function LLMConfigCard({ label, color, config, onChange }: Props)
       {/* Model */}
       <div>
         <label className="block text-xs text-neutral-400 mb-1.5 font-medium">Model</label>
-        <div className="flex gap-2">
-          <select
-            value={config.model}
-            onChange={(e) => onChange({ ...config, model: e.target.value })}
-            className={`flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 ${focusRing} transition`}
-          >
-            {selectedProvider?.models.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
-        </div>
+        <select
+          value={selectedProvider?.models.includes(config.model as never) ? config.model : ""}
+          onChange={(e) => onChange({ ...config, model: e.target.value })}
+          className={`w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-1 ${colors.focus} transition`}
+        >
+          {selectedProvider?.models.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
         <input
           type="text"
           value={config.model}
           onChange={(e) => onChange({ ...config, model: e.target.value })}
           placeholder="Or type a custom model name"
-          className={`mt-2 w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:ring-1 ${focusRing} transition`}
+          className={`mt-2 w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:ring-1 ${colors.focus} transition`}
         />
       </div>
 
@@ -97,7 +145,7 @@ export default function LLMConfigCard({ label, color, config, onChange }: Props)
           value={config.apiKey}
           onChange={(e) => onChange({ ...config, apiKey: e.target.value })}
           placeholder="sk-..."
-          className={`w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:ring-1 ${focusRing} transition font-mono`}
+          className={`w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:ring-1 ${colors.focus} transition font-mono`}
         />
         <p className="text-xs text-neutral-600 mt-1">Stored in memory only — never sent to our servers.</p>
       </div>

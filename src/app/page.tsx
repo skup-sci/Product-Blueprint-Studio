@@ -5,17 +5,21 @@ import LLMConfigCard from "@/components/LLMConfigCard";
 import PersonaSelector from "@/components/PersonaSelector";
 import DiscussionPhase from "@/components/DiscussionPhase";
 import BlueprintView from "@/components/BlueprintView";
-import { LLMConfig } from "@/app/api/debate/route";
-import { BlueprintResponse } from "@/app/api/blueprint/route";
+import { LLMConfig, BlueprintResponse, TEAM_MEMBERS } from "@/app/api/blueprint/route";
 
-const DEFAULT_LLM: LLMConfig = {
+const DEFAULT_LLM_A: LLMConfig = {
   provider: "openai",
   apiKey: "",
   model: "gpt-4o",
-  name: "GPT-4o",
 };
 
-const ALL_PERSONA_IDS = ["founder", "solution_architect", "lead_dev", "product_manager", "marketing"];
+const DEFAULT_LLM_B: LLMConfig = {
+  provider: "gemini",
+  apiKey: "",
+  model: "gemini-2.0-flash",
+};
+
+const ALL_TEAM_IDS = TEAM_MEMBERS.map((m) => m.id);
 
 type AppState = "setup" | "running" | "done" | "error";
 
@@ -26,19 +30,26 @@ const EXAMPLE_IDEAS = [
   "A B2B tool that uses AI to generate and A/B test landing page copy automatically",
 ];
 
+// Which members each LLM powers
+const LLM_A_MEMBERS = TEAM_MEMBERS.filter((m) => m.llmIndex === 0);
+const LLM_B_MEMBERS = TEAM_MEMBERS.filter((m) => m.llmIndex === 1);
+
 const FLOW_STEPS = [
-  { emoji: "🚀", label: "Founder pitches vision", color: "text-amber-400" },
-  { emoji: "🏗️", label: "Architect evaluates tech", color: "text-blue-400" },
-  { emoji: "📋", label: "PM defines MVP scope", color: "text-violet-400" },
-  { emoji: "💻", label: "Dev estimates effort", color: "text-green-400" },
-  { emoji: "📣", label: "Marketing plans GTM", color: "text-pink-400" },
+  { emoji: "🚀", label: "Founder pitches", color: "text-amber-400" },
+  { emoji: "🏗️⚡", label: "Architects debate", color: "text-blue-400" },
+  { emoji: "📋🎯", label: "PMs debate scope", color: "text-violet-400" },
+  { emoji: "💻🔧", label: "Devs debate timeline", color: "text-green-400" },
+  { emoji: "📣✨", label: "Marketing debates GTM", color: "text-pink-400" },
+  { emoji: "🔍", label: "Reality check", color: "text-orange-400" },
+  { emoji: "🤝", label: "Team consensus", color: "text-teal-400" },
   { emoji: "📄", label: "Blueprint generated", color: "text-emerald-400" },
 ];
 
 export default function Home() {
-  const [llm, setLlm] = useState<LLMConfig>(DEFAULT_LLM);
+  const [llmA, setLlmA] = useState<LLMConfig>(DEFAULT_LLM_A);
+  const [llmB, setLlmB] = useState<LLMConfig>(DEFAULT_LLM_B);
   const [idea, setIdea] = useState("");
-  const [selectedPersonas, setSelectedPersonas] = useState<string[]>(ALL_PERSONA_IDS);
+  const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>(ALL_TEAM_IDS);
   const [appState, setAppState] = useState<AppState>("setup");
   const [result, setResult] = useState<BlueprintResponse | null>(null);
   const [error, setError] = useState("");
@@ -52,7 +63,9 @@ export default function Home() {
     }
   }, [appState]);
 
-  const isValid = llm.apiKey.trim() && llm.model.trim() && idea.trim() && selectedPersonas.length >= 2;
+  const isLlmAValid = llmA.apiKey.trim() && llmA.model.trim();
+  const isLlmBValid = llmB.apiKey.trim() && llmB.model.trim();
+  const isValid = isLlmAValid && isLlmBValid && idea.trim() && selectedTeamIds.length >= 2;
 
   const startSession = async () => {
     if (!isValid) return;
@@ -65,9 +78,12 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          llm: { provider: llm.provider, apiKey: llm.apiKey, model: llm.model },
+          llms: [
+            { provider: llmA.provider, apiKey: llmA.apiKey, model: llmA.model },
+            { provider: llmB.provider, apiKey: llmB.apiKey, model: llmB.model },
+          ],
           idea,
-          selectedPersonas,
+          selectedTeamIds,
         }),
       });
 
@@ -123,7 +139,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="font-bold text-base leading-tight">Product Blueprint Studio</h1>
-              <p className="text-xs text-neutral-500">AI team simulates your product planning</p>
+              <p className="text-xs text-neutral-500">Multi-LLM team debates your idea → consensus blueprint</p>
             </div>
           </div>
           {(appState === "done" || appState === "error") && (
@@ -144,10 +160,10 @@ export default function Home() {
             {/* Hero */}
             <div className="text-center mb-10">
               <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-amber-400 via-violet-400 to-emerald-400 bg-clip-text text-transparent">
-                Simulate your product team
+                Two AIs. One team. Real debates.
               </h2>
               <p className="text-neutral-400 max-w-2xl mx-auto text-sm leading-relaxed">
-                Describe your idea. An AI-powered team of Founder, Solution Architect, Lead Developer, Product Manager, and Marketing Strategist will discuss it — just like a real product planning session — and produce a detailed blueprint with phases, tasks, and a roadmap.
+                Configure two different LLMs. Each team role has two members — one from each LLM — who debate each other with different perspectives. The Founder listens, synthesizes, and makes decisions. A Reality Checker stress-tests the plan. Everyone converges to a consensus.
               </p>
             </div>
 
@@ -171,25 +187,57 @@ export default function Home() {
               </div>
             </div>
 
-            {/* LLM Config */}
+            {/* LLM Config — two cards side by side */}
             <div className="mb-6">
-              <p className="text-sm font-semibold text-neutral-300 mb-3">LLM Configuration</p>
-              <p className="text-xs text-neutral-500 mb-4">One LLM plays all roles — it adapts its persona based on the role it&apos;s playing.</p>
-              <div className="max-w-md">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-sm font-semibold text-neutral-300">Configure Your Two LLMs</p>
+                  <p className="text-xs text-neutral-500 mt-0.5">
+                    LLM A and LLM B will power different team members — they&apos;ll argue against each other!
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* LLM A */}
                 <LLMConfigCard
-                  label="AI Model"
+                  label="LLM A — Primary"
+                  sublabel="Powers: Founder, Alex Chen, Marcus Rivera, Jordan Blake, Blake Morgan"
                   color="blue"
-                  config={llm}
-                  onChange={setLlm}
+                  config={llmA}
+                  onChange={setLlmA}
+                  poweredMembers={LLM_A_MEMBERS.map((m) => ({ name: m.name, title: m.title, emoji: m.emoji }))}
                 />
+
+                {/* LLM B */}
+                <LLMConfigCard
+                  label="LLM B — Challenger"
+                  sublabel="Powers: Nova Patel, Zara Kim, Aria Santos, Sage Williams, Dr. Sam Reed"
+                  color="purple"
+                  config={llmB}
+                  onChange={setLlmB}
+                  poweredMembers={LLM_B_MEMBERS.map((m) => ({ name: m.name, title: m.title, emoji: m.emoji }))}
+                />
+              </div>
+
+              {/* Validation hints */}
+              <div className="mt-3 flex flex-wrap gap-3">
+                <div className={`flex items-center gap-1.5 text-xs ${isLlmAValid ? "text-emerald-400" : "text-neutral-600"}`}>
+                  <div className={`w-1.5 h-1.5 rounded-full ${isLlmAValid ? "bg-emerald-400" : "bg-neutral-700"}`} />
+                  LLM A configured
+                </div>
+                <div className={`flex items-center gap-1.5 text-xs ${isLlmBValid ? "text-emerald-400" : "text-neutral-600"}`}>
+                  <div className={`w-1.5 h-1.5 rounded-full ${isLlmBValid ? "bg-emerald-400" : "bg-neutral-700"}`} />
+                  LLM B configured
+                </div>
               </div>
             </div>
 
-            {/* Persona Selector */}
+            {/* Team Selector */}
             <div className="rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5 mb-6">
               <PersonaSelector
-                selected={selectedPersonas}
-                onChange={setSelectedPersonas}
+                selected={selectedTeamIds}
+                onChange={setSelectedTeamIds}
               />
             </div>
 
@@ -201,7 +249,7 @@ export default function Home() {
               <textarea
                 value={idea}
                 onChange={(e) => setIdea(e.target.value)}
-                placeholder="Describe your product idea in as much detail as you want. The more context you give, the richer the discussion will be..."
+                placeholder="Describe your product idea in as much detail as you want. The more context you give, the richer the debate will be..."
                 rows={4}
                 className="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:ring-1 focus:ring-neutral-500 focus:border-neutral-500 transition resize-none"
               />
@@ -233,11 +281,11 @@ export default function Home() {
                   : "bg-neutral-800 text-neutral-500 cursor-not-allowed"
               }`}
             >
-              🏭 Start Product Planning Session
+              🏭 Start Multi-LLM Team Debate
             </button>
             {!isValid && (
               <p className="text-center text-xs text-neutral-600 mt-2">
-                Add your API key, select at least 2 team members, and describe your idea.
+                Configure both LLMs with API keys, select team members, and describe your idea.
               </p>
             )}
           </div>
@@ -251,8 +299,8 @@ export default function Home() {
                 🏭
               </div>
               <div>
-                <h3 className="font-semibold text-white mb-1">Your team is in session...</h3>
-                <p className="text-sm text-neutral-500">The AI team is discussing your idea. This may take 30–90 seconds.</p>
+                <h3 className="font-semibold text-white mb-1">Your team is debating...</h3>
+                <p className="text-sm text-neutral-500">Two LLMs are arguing across 5 phases. This may take 60–120 seconds.</p>
               </div>
               <div className="flex gap-2 mt-2">
                 {FLOW_STEPS.map((step, i) => (
@@ -262,6 +310,9 @@ export default function Home() {
                     style={{ animationDelay: `${i * 200}ms` }}
                   />
                 ))}
+              </div>
+              <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-900/40 px-5 py-3 text-xs text-neutral-500 max-w-sm text-center">
+                LLM A and LLM B are taking turns arguing about your idea. The Founder is listening and making decisions. Dr. Sam Reed is preparing the reality check.
               </div>
             </div>
           </div>
@@ -283,7 +334,7 @@ export default function Home() {
                   onClick={reset}
                   className="mt-3 text-xs text-red-400 hover:text-red-300 underline"
                 >
-                  Check your API key and try again
+                  Check your API keys and try again
                 </button>
               </div>
             </div>
@@ -312,7 +363,7 @@ export default function Home() {
                     : "text-neutral-500 hover:text-neutral-300"
                 }`}
               >
-                💬 Team Discussions ({result.discussions.length} phases)
+                💬 Team Debates ({result.discussions.length} phases)
               </button>
               <button
                 onClick={() => setActiveTab("blueprint")}
@@ -358,7 +409,7 @@ export default function Home() {
             {/* Bottom actions */}
             <div className="mt-10 pt-6 border-t border-neutral-800 flex items-center justify-between flex-wrap gap-4">
               <p className="text-xs text-neutral-600">
-                Session complete · {result.discussions.reduce((acc, d) => acc + d.messages.length, 0)} messages across {result.discussions.length} discussion phases
+                Session complete · {result.discussions.reduce((acc, d) => acc + d.messages.length, 0)} messages across {result.discussions.length} debate phases
               </p>
               <button
                 onClick={reset}

@@ -79,6 +79,17 @@ export default function BlueprintView({ blueprint, onExportMarkdown, onExportCop
         </div>
       </div>
 
+      {/* Consensus */}
+      {blueprint.consensus && (
+        <div className="rounded-xl border border-teal-500/30 bg-teal-950/20 p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-base">🤝</span>
+            <div className="text-xs text-teal-400 font-semibold uppercase tracking-wide">Team Consensus</div>
+          </div>
+          <p className="text-sm text-neutral-300 leading-relaxed italic">&ldquo;{blueprint.consensus}&rdquo;</p>
+        </div>
+      )}
+
       {/* Tech Stack */}
       <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-4">
         <div className="text-xs text-neutral-500 font-medium mb-3 uppercase tracking-wide">Recommended Tech Stack</div>
